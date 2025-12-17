@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>赛博吸烟 Cyber Smoking</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            min-height: 100vh;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* 赛博背景 */
+        .cyber-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at center, rgba(0, 255, 255, 0.1) 0%, transparent 50%),
+                linear-gradient(180deg, #0a0e27 0%, #1a1e3f 100%);
+            z-index: 0;
+        }
+
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image:
+                linear-gradient(rgba(0, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(50px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* 头部 */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            animation: glowPulse 2s ease-in-out infinite;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00ffff, #ff00ff, #00ffff);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s linear infinite;
+            text-shadow: 0 0 30px rgba(0, 255, 255, 0.5);
+            letter-spacing: 4px;
+        }
+
+        .header .subtitle {
+            color: #00ffff;
+            font-size: 16px;
+            margin-top: 10px;
+            opacity: 0.8;
+            letter-spacing: 2px;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% { filter: drop-shadow(0 0 20px rgba(0, 255, 255, 0.5)); }
+            50% { filter: drop-shadow(0 0 40px rgba(0, 255, 255, 0.8)); }
+        }
+
+        /* 主面板 */
+        .main-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        /* 卡片样式 */
+        .cyber-card {
+            background: rgba(10, 14, 39, 0.8);
+            border: 2px solid #00ffff;
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            box-shadow:
+                0 0 20px rgba(0, 255, 255, 0.3),
+                inset 0 0 20px rgba(0, 255, 255, 0.1);
+        }
+
+        .cyber-card::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ffff, #ff00ff, #00ffff);
+            border-radius: 15px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .cyber-card:hover::before {
+            opacity: 0.5;
+            animation: borderGlow 2s linear infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { filter: blur(10px); }
+            50% { filter: blur(20px); }
+        }
+
+        .card-title {
+            font-size: 24px;
+            color: #00ffff;
+            margin-bottom: 20px;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+            letter-spacing: 2px;
+        }
+
+        /* 香烟显示区域 */
+        .cigarette-display {
+            height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 20px;
+        }
+
+        .cigarette-container {
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s ease;
+        }
+
+        .cigarette-container.smoking {
+            animation: smokingShake 0.5s ease;
+        }
+
+        @keyframes smokingShake {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            25% { transform: translateY(-10px) rotate(-2deg); }
+            75% { transform: translateY(-5px) rotate(2deg); }
+        }
+
+        /* 传统香烟 */
+        .traditional-cigarette {
+            width: 200px;
+            height: 20px;
+            background: linear-gradient(90deg, #fff 0%, #f5f5f5 70%, #ff6b35 70%, #ff4500 100%);
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            transform: rotate(-15deg);
+            transition: width 0.5s ease;
+        }
+
+        .traditional-cigarette .body {
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 70%;
+            height: 100%;
+            background: linear-gradient(90deg, #fff 0%, #f5f5f5 100%);
+            border-radius: 10px 0 0 10px;
+            overflow: hidden;
+        }
+
+        .traditional-cigarette .filter {
+            position: absolute;
+            right: 0;
+            top: 0;
+            width: 30%;
+            height: 100%;
+            background: repeating-linear-gradient(
+                90deg,
+                #f5deb3 0px,
+                #f5deb3 2px,
+                #daa520 2px,
+                #daa520 4px
+            );
+            border-radius: 0 10px 10px 0;
+        }
+
+        .traditional-cigarette .ash {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background: #888;
+            border-radius: 10px 0 0 10px;
+            width: 0;
+            transition: width 0.3s ease;
+            z-index: 1;
+        }
+
+        .traditional-cigarette .ember {
+            position: absolute;
+            left: -5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 10px;
+            height: 10px;
+            background: #ff4500;
+            border-radius: 50%;
+            opacity: 0;
+            box-shadow: 0 0 20px #ff4500;
+            transition: opacity 0.3s, left 0.5s ease;
+            z-index: 2;
+        }
+
+        .traditional-cigarette.lit .ember {
+            opacity: 1;
+            animation: emberGlow 1s ease-in-out infinite;
+        }
+
+        @keyframes emberGlow {
+            0%, 100% {
+                box-shadow: 0 0 20px #ff4500;
+                transform: translateY(-50%) scale(1);
+            }
+            50% {
+                box-shadow: 0 0 40px #ff6b35;
+                transform: translateY(-50%) scale(1.2);
+            }
+        }
+
+        /* 烟灰掉落动画 */
+        .falling-ash {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: #888;
+            border-radius: 50%;
+            animation: ashFall 1s ease-out forwards;
+        }
+
+        @keyframes ashFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(200px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* 电子烟 */
+        .vape-device {
+            width: 40px;
+            height: 180px;
+            background: linear-gradient(180deg, #2c3e50 0%, #34495e 100%);
+            border-radius: 10px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            transform: rotate(-5deg);
+            display: none;
+        }
+
+        .vape-device .led-light {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 20px;
+            background: #00ff00;
+            border-radius: 50%;
+            opacity: 0.3;
+            transition: opacity 0.3s, box-shadow 0.3s;
+        }
+
+        .vape-device.active .led-light {
+            opacity: 1;
+            box-shadow: 0 0 20px #00ff00;
+            animation: ledPulse 0.5s ease-in-out;
+        }
+
+        @keyframes ledPulse {
+            0%, 100% { transform: translateX(-50%) scale(1); }
+            50% { transform: translateX(-50%) scale(1.3); }
+        }
+
+        .vape-device .mouthpiece {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 25px;
+            height: 20px;
+            background: #34495e;
+            border-radius: 5px 5px 0 0;
+        }
+
+        .vape-device .tank {
+            position: absolute;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 35px;
+            height: 80px;
+            background: rgba(0, 255, 255, 0.2);
+            border: 2px solid #00ffff;
+            border-radius: 5px;
+        }
+
+        .vape-device .button {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 30px;
+            height: 30px;
+            background: #555;
+            border-radius: 50%;
+            border: 2px solid #777;
+        }
+
+        /* 烟雾效果 */
+        .smoke-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .smoke {
+            position: absolute;
+            bottom: 50%;
+            left: 50%;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.5) 0%, transparent 70%);
+            border-radius: 50%;
+            opacity: 0;
+            animation: smokeRise 3s ease-out forwards;
+        }
+
+        .smoke.vape-smoke {
+            background: radial-gradient(circle, rgba(0, 255, 255, 0.5) 0%, transparent 70%);
+        }
+
+        @keyframes smokeRise {
+            0% {
+                transform: translate(-50%, 0) scale(0.5);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(-50%, -300px) scale(2);
+                opacity: 0;
+            }
+        }
+
+        /* 模式切换 */
+        .mode-switch {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+
+        .mode-btn {
+            padding: 15px 40px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            color: #00ffff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+
+        .mode-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(0, 255, 255, 0.3);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .mode-btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .mode-btn:hover {
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        .mode-btn.active {
+            background: rgba(0, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(0, 255, 255, 0.8);
+        }
+
+        .mode-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        /* 动作按钮 */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .action-btn {
+            padding: 20px;
+            background: linear-gradient(135deg, rgba(255, 0, 255, 0.2), rgba(0, 255, 255, 0.2));
+            border: 2px solid #ff00ff;
+            color: #fff;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+            letter-spacing: 1px;
+        }
+
+        .action-btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 0, 255, 0.5);
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .action-btn:active::after {
+            width: 300px;
+            height: 300px;
+        }
+
+        .action-btn:hover {
+            box-shadow: 0 0 20px rgba(255, 0, 255, 0.8);
+            transform: translateY(-2px);
+        }
+
+        .action-btn:active {
+            transform: translateY(0);
+        }
+
+        .action-btn span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-btn .emoji {
+            font-size: 24px;
+            margin-right: 10px;
+        }
+
+        /* 统计面板 */
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .stat-box {
+            background: rgba(0, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            padding: 20px;
+            text-align: center;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-box::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 255, 0.3), transparent);
+            animation: statScan 3s linear infinite;
+        }
+
+        @keyframes statScan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .stat-label {
+            color: #00ffff;
+            font-size: 12px;
+            opacity: 0.8;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        .stat-value {
+            color: #fff;
+            font-size: 32px;
+            font-weight: bold;
+            text-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+        }
+
+        /* 粒子效果 */
+        .particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .particle {
+            position: absolute;
+            width: 2px;
+            height: 2px;
+            background: #00ffff;
+            border-radius: 50%;
+            animation: particleFloat 10s linear infinite;
+            opacity: 0.5;
+        }
+
+        @keyframes particleFloat {
+            0% {
+                transform: translateY(100vh) translateX(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .main-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 32px;
+            }
+
+            .stats-panel {
+                grid-template-columns: 1fr;
+            }
+
+            .actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* 重置按钮 */
+        .reset-btn {
+            margin-top: 20px;
+            padding: 15px 40px;
+            background: rgba(255, 0, 0, 0.2);
+            border: 2px solid #ff0000;
+            color: #ff0000;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .reset-btn:hover {
+            background: rgba(255, 0, 0, 0.4);
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div class="cyber-bg"></div>
+    <div class="grid-overlay"></div>
+
+    <!-- 粒子背景 -->
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+        <div class="header">
+            <h1>CYBER SMOKING</h1>
+            <p class="subtitle">/// 赛博吸烟模拟器 v2.0 ///</p>
+        </div>
+
+        <div class="main-panel">
+            <!-- 左侧：香烟显示 -->
+            <div class="cyber-card">
+                <h2 class="card-title">[ DEVICE DISPLAY ]</h2>
+
+                <!-- 模式切换 -->
+                <div class="mode-switch">
+                    <button class="mode-btn active" onclick="switchMode('traditional')" id="traditionalBtn">
+                        <span>🚬 传统香烟</span>
+                    </button>
+                    <button class="mode-btn" onclick="switchMode('vape')" id="vapeBtn">
+                        <span>💨 电子烟</span>
+                    </button>
+                </div>
+
+                <!-- 香烟/电子烟显示 -->
+                <div class="cigarette-display">
+                    <div class="smoke-container" id="smokeContainer"></div>
+
+                    <div class="cigarette-container" id="deviceContainer">
+                        <!-- 传统香烟 -->
+                        <div class="traditional-cigarette" id="traditionalCig">
+                            <div class="body"></div>
+                            <div class="ash" id="ashLayer"></div>
+                            <div class="filter"></div>
+                            <div class="ember"></div>
+                        </div>
+
+                        <!-- 电子烟 -->
+                        <div class="vape-device" id="vapeDevice">
+                            <div class="mouthpiece"></div>
+                            <div class="tank"></div>
+                            <div class="button"></div>
+                            <div class="led-light"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 统计信息 -->
+                <div class="stats-panel">
+                    <div class="stat-box">
+                        <div class="stat-label">CIGARETTES</div>
+                        <div class="stat-value" id="cigaretteCount">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">PUFFS</div>
+                        <div class="stat-value" id="puffCount">0</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">LENGTH</div>
+                        <div class="stat-value" id="lengthPercent" style="font-size: 20px;">100%</div>
+                    </div>
+                </div>
+                <div class="stats-panel" style="margin-top: 15px;">
+                    <div class="stat-box">
+                        <div class="stat-label">ASH</div>
+                        <div class="stat-value" id="ashPercent" style="font-size: 20px;">0%</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">MODE</div>
+                        <div class="stat-value" id="currentMode" style="font-size: 20px;">传统</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="stat-label">STATUS</div>
+                        <div class="stat-value" id="statusText" style="font-size: 16px;">未点燃</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：操作按钮 -->
+            <div class="cyber-card">
+                <h2 class="card-title">[ ACTIONS CONTROL ]</h2>
+
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="lightUp()">
+                        <span class="emoji">🔥</span>
+                        <span>点燃 LIGHT UP</span>
+                    </button>
+
+                    <button class="action-btn" onclick="deepPuff()">
+                        <span class="emoji">💨</span>
+                        <span>深吸 DEEP PUFF</span>
+                    </button>
+
+                    <button class="action-btn" onclick="lightPuff()">
+                        <span class="emoji">🌬️</span>
+                        <span>轻吸 LIGHT PUFF</span>
+                    </button>
+
+                    <button class="action-btn" onclick="blowRing()">
+                        <span class="emoji">⭕</span>
+                        <span>烟圈 SMOKE RING</span>
+                    </button>
+
+                    <button class="action-btn" onclick="slowExhale()">
+                        <span class="emoji">🌫️</span>
+                        <span>慢吐 SLOW EXHALE</span>
+                    </button>
+
+                    <button class="action-btn" onclick="quickExhale()">
+                        <span class="emoji">💨</span>
+                        <span>快吐 QUICK EXHALE</span>
+                    </button>
+
+                    <button class="action-btn" onclick="holdBreath()">
+                        <span class="emoji">⏸️</span>
+                        <span>憋气 HOLD</span>
+                    </button>
+
+                    <button class="action-btn" onclick="flickAsh()">
+                        <span class="emoji">🔥</span>
+                        <span>弹灰 FLICK ASH</span>
+                    </button>
+
+                    <button class="action-btn" onclick="extinguish()">
+                        <span class="emoji">🚫</span>
+                        <span>熄灭 PUT OUT</span>
+                    </button>
+
+                    <button class="action-btn" onclick="newCigarette()">
+                        <span class="emoji">🆕</span>
+                        <span>新烟 NEW ONE</span>
+                    </button>
+                </div>
+
+                <button class="reset-btn" onclick="resetStats()">
+                    <span>重置统计 RESET STATS</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentMode = 'traditional';
+        let isLit = false;
+        let cigaretteCount = 0;
+        let puffCount = 0;
+        let cigaretteLength = 100; // 香烟剩余长度百分比
+        let ashLength = 0; // 烟灰长度百分比
+        const maxAshLength = 30; // 最大烟灰长度
+
+        // 初始化粒子
+        function initParticles() {
+            const particlesContainer = document.getElementById('particles');
+            for (let i = 0; i < 50; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 10 + 's';
+                particle.style.animationDuration = (Math.random() * 10 + 10) + 's';
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // 更新显示
+        function updateDisplay() {
+            if (currentMode === 'traditional') {
+                const cig = document.getElementById('traditionalCig');
+                const ashLayer = document.getElementById('ashLayer');
+                const ember = cig.querySelector('.ember');
+
+                // 更新香烟长度
+                const totalWidth = 200; // 初始宽度
+                const newWidth = totalWidth * (cigaretteLength / 100);
+                cig.style.width = newWidth + 'px';
+
+                // 更新烟灰
+                const ashWidth = (newWidth * 0.7) * (ashLength / 100); // 只在烟身部分显示烟灰
+                ashLayer.style.width = ashWidth + 'px';
+
+                // 更新火星位置
+                ember.style.left = (ashWidth - 5) + 'px';
+
+                // 更新统计显示
+                document.getElementById('lengthPercent').textContent = Math.round(cigaretteLength) + '%';
+                document.getElementById('ashPercent').textContent = Math.round(ashLength) + '%';
+
+                // 检查是否抽完
+                if (cigaretteLength <= 30) { // 只剩过滤嘴
+                    extinguish();
+                    document.getElementById('statusText').textContent = '已抽完';
+                    alert('香烟已经抽完了！只剩过滤嘴了。');
+                }
+            }
+        }
+
+        // 切换模式
+        function switchMode(mode) {
+            currentMode = mode;
+            const traditionalCig = document.getElementById('traditionalCig');
+            const vapeDevice = document.getElementById('vapeDevice');
+            const traditionalBtn = document.getElementById('traditionalBtn');
+            const vapeBtn = document.getElementById('vapeBtn');
+            const modeDisplay = document.getElementById('currentMode');
+
+            if (mode === 'traditional') {
+                traditionalCig.style.display = 'block';
+                vapeDevice.style.display = 'none';
+                traditionalBtn.classList.add('active');
+                vapeBtn.classList.remove('active');
+                modeDisplay.textContent = '传统';
+                updateDisplay();
+            } else {
+                traditionalCig.style.display = 'none';
+                vapeDevice.style.display = 'block';
+                traditionalBtn.classList.remove('active');
+                vapeBtn.classList.add('active');
+                modeDisplay.textContent = '电子';
+                document.getElementById('lengthPercent').textContent = '100%';
+                document.getElementById('ashPercent').textContent = '0%';
+            }
+            isLit = false;
+        }
+
+        // 创建烟雾
+        function createSmoke(count = 1, ringMode = false) {
+            const container = document.getElementById('smokeContainer');
+            const isVape = currentMode === 'vape';
+
+            for (let i = 0; i < count; i++) {
+                setTimeout(() => {
+                    const smoke = document.createElement('div');
+                    smoke.className = 'smoke' + (isVape ? ' vape-smoke' : '');
+
+                    if (ringMode) {
+                        smoke.style.width = '100px';
+                        smoke.style.height = '100px';
+                        smoke.style.border = '10px solid rgba(255, 255, 255, 0.3)';
+                        smoke.style.background = 'transparent';
+                    }
+
+                    const randomX = (Math.random() - 0.5) * 100;
+                    smoke.style.setProperty('--randomX', randomX + 'px');
+
+                    container.appendChild(smoke);
+
+                    setTimeout(() => {
+                        smoke.remove();
+                    }, 3000);
+                }, i * 200);
+            }
+        }
+
+        // 点燃
+        function lightUp() {
+            if (currentMode === 'traditional' && cigaretteLength <= 30) {
+                alert('香烟已经抽完了！请点击"新烟"按钮。');
+                return;
+            }
+
+            isLit = true;
+            if (!isLit || cigaretteLength === 100) {
+                cigaretteCount++;
+                document.getElementById('cigaretteCount').textContent = cigaretteCount;
+            }
+
+            document.getElementById('statusText').textContent = '燃烧中';
+
+            if (currentMode === 'traditional') {
+                const cig = document.getElementById('traditionalCig');
+                cig.classList.add('lit');
+            } else {
+                const vape = document.getElementById('vapeDevice');
+                vape.classList.add('active');
+                setTimeout(() => vape.classList.remove('active'), 500);
+            }
+
+            playAnimation();
+        }
+
+        // 消耗香烟（每次抽吸）
+        function consumeCigarette(amount) {
+            if (currentMode === 'traditional' && isLit) {
+                cigaretteLength -= amount;
+                if (cigaretteLength < 30) cigaretteLength = 30; // 最少留下过滤嘴
+
+                // 增加烟灰
+                ashLength += amount * 0.8;
+                if (ashLength > maxAshLength) {
+                    // 烟灰太长自动掉落
+                    ashLength = maxAshLength;
+                    flickAsh(true); // 自动掉落
+                }
+
+                updateDisplay();
+            }
+        }
+
+        // 新香烟
+        function newCigarette() {
+            cigaretteLength = 100;
+            ashLength = 0;
+            isLit = false;
+            document.getElementById('statusText').textContent = '未点燃';
+            const cig = document.getElementById('traditionalCig');
+            cig.classList.remove('lit');
+            updateDisplay();
+        }
+
+        // 深吸
+        function deepPuff() {
+            if (!isLit) {
+                alert('请先点燃！');
+                return;
+            }
+            puffCount++;
+            document.getElementById('puffCount').textContent = puffCount;
+
+            // 消耗香烟
+            consumeCigarette(8);
+
+            const container = document.getElementById('deviceContainer');
+            container.classList.add('smoking');
+            setTimeout(() => container.classList.remove('smoking'), 500);
+
+            if (currentMode === 'vape') {
+                document.getElementById('vapeDevice').classList.add('active');
+                setTimeout(() => document.getElementById('vapeDevice').classList.remove('active'), 500);
+            }
+
+            setTimeout(() => {
+                createSmoke(5);
+            }, 800);
+        }
+
+        // 轻吸
+        function lightPuff() {
+            if (!isLit) {
+                alert('请先点燃！');
+                return;
+            }
+            puffCount++;
+            document.getElementById('puffCount').textContent = puffCount;
+
+            // 消耗香烟
+            consumeCigarette(4);
+
+            const container = document.getElementById('deviceContainer');
+            container.classList.add('smoking');
+            setTimeout(() => container.classList.remove('smoking'), 300);
+
+            if (currentMode === 'vape') {
+                document.getElementById('vapeDevice').classList.add('active');
+                setTimeout(() => document.getElementById('vapeDevice').classList.remove('active'), 300);
+            }
+
+            setTimeout(() => {
+                createSmoke(2);
+            }, 500);
+        }
+
+        // 吐烟圈
+        function blowRing() {
+            if (!isLit) {
+                alert('请先点燃！');
+                return;
+            }
+            createSmoke(3, true);
+        }
+
+        // 慢慢吐烟
+        function slowExhale() {
+            if (!isLit) {
+                alert('请先点燃！');
+                return;
+            }
+            createSmoke(8);
+        }
+
+        // 快速吐烟
+        function quickExhale() {
+            if (!isLit) {
+                alert('请先点燃！');
+                return;
+            }
+            createSmoke(3);
+        }
+
+        // 憋气
+        function holdBreath() {
+            if (!isLit) {
+                alert('请先点燃！');
+                return;
+            }
+            const container = document.getElementById('deviceContainer');
+            container.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                container.style.transform = 'scale(1)';
+                createSmoke(10);
+            }, 2000);
+        }
+
+        // 弹烟灰
+        function flickAsh(auto = false) {
+            if (currentMode !== 'traditional') return;
+
+            if (ashLength < 5 && !auto) {
+                alert('烟灰还不够，继续抽几口吧！');
+                return;
+            }
+
+            // 创建掉落的烟灰动画
+            const container = document.getElementById('smokeContainer');
+            const cig = document.getElementById('traditionalCig');
+            const rect = cig.getBoundingClientRect();
+
+            for (let i = 0; i < 3; i++) {
+                const ash = document.createElement('div');
+                ash.className = 'falling-ash';
+                ash.style.left = (Math.random() * 50 - 25) + 'px';
+                ash.style.bottom = '40%';
+                container.appendChild(ash);
+
+                setTimeout(() => {
+                    ash.remove();
+                }, 1000);
+            }
+
+            // 重置烟灰
+            ashLength = 0;
+            updateDisplay();
+
+            if (!auto) {
+                // 添加弹灰动作
+                const deviceContainer = document.getElementById('deviceContainer');
+                deviceContainer.style.transform = 'rotate(-5deg) translateY(-5px)';
+                setTimeout(() => {
+                    deviceContainer.style.transform = '';
+                }, 200);
+            }
+        }
+
+        // 熄灭
+        function extinguish() {
+            isLit = false;
+            document.getElementById('statusText').textContent = '已熄灭';
+            if (currentMode === 'traditional') {
+                document.getElementById('traditionalCig').classList.remove('lit');
+            } else {
+                document.getElementById('vapeDevice').classList.remove('active');
+            }
+        }
+
+        // 播放动画
+        function playAnimation() {
+            const container = document.getElementById('deviceContainer');
+            container.style.animation = 'none';
+            setTimeout(() => {
+                container.style.animation = '';
+            }, 10);
+        }
+
+        // 重置统计
+        function resetStats() {
+            if (confirm('确定要重置所有统计数据吗？')) {
+                cigaretteCount = 0;
+                puffCount = 0;
+                cigaretteLength = 100;
+                ashLength = 0;
+                document.getElementById('cigaretteCount').textContent = '0';
+                document.getElementById('puffCount').textContent = '0';
+                document.getElementById('statusText').textContent = '未点燃';
+                extinguish();
+                updateDisplay();
+            }
+        }
+
+        // 初始化
+        window.onload = function() {
+            initParticles();
+            updateDisplay();
+        };
+    </script>
+</body>
+</html>
